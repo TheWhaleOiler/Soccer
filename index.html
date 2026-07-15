@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07141c" />
+    <title>Sunday League — Soccer Simulation</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL LEAGUE / MATCHDAY 01</p>
+          <h1>Sunday League</h1>
+        </div>
+        <div class="match-score" aria-label="Match score">
+          <span class="team-chip blue-chip"><i id="homeTeamDot"></i><span id="homeTeamName">Blue FC</span></span>
+          <strong><span id="blueScore">0</span><b>–</b><span id="redScore">0</span></strong>
+          <span class="team-chip red-chip"><span id="awayTeamName">Red United</span><i id="awayTeamDot"></i></span>
+        </div>
+        <div class="match-clock-block">
+          <span id="matchClock">00:00</span>
+          <small id="periodLabel">PRE-MATCH</small>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <div class="pitch-card">
+          <div class="canvas-wrap">
+            <canvas id="pitchCanvas" width="1100" height="700" aria-label="Top-down soccer pitch"></canvas>
+            <div class="canvas-vignette"></div>
+          </div>
+          <div class="pitch-footer">
+            <span><span class="live-dot"></span><span id="gameStatus">Preparing kickoff</span></span>
+            <span class="sprint-meter" aria-label="Controlled player sprint energy">
+              <span class="sprint-label">SPRINT</span>
+              <span class="energy-track"><span id="sprintEnergyFill"></span></span>
+              <span id="sprintEnergyText">100%</span>
+            </span>
+            <span class="footer-hint">WASD move · Shift sprint · Mouse aim · Click kick</span>
+          </div>
+        </div>
+
+        <aside class="referee-panel" aria-label="Referee and match information">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AUTOMATED OFFICIAL</p>
+              <h2>Referee desk</h2>
+            </div>
+            <span class="whistle-mark">◉</span>
+          </div>
+
+          <div class="callout">
+            <span class="label">LATEST DECISION</span>
+            <strong id="lastCall">Match ready — kickoff Blue</strong>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span class="label">MATCH STATE</span>
+              <strong id="refereeState">pre_match</strong>
+            </div>
+            <div class="stat-card">
+              <span class="label">POSSESSION</span>
+              <strong id="possession">Loose ball</strong>
+            </div>
+            <div class="stat-card">
+              <span class="label">RESTART</span>
+              <strong id="restartInfo">—</strong>
+            </div>
+            <div class="stat-card">
+              <span class="label">ADVANTAGE</span>
+              <strong id="advantageInfo">None</strong>
+            </div>
+          </div>
+
+          <div class="player-summary">
+            <div class="section-title"><span id="controlledPlayerName">Blue 10</span><span class="muted">controlled player</span></div>
+            <div class="player-summary-main"><strong id="controlledPlayerRole">AM</strong><span id="controlledPlayerRating">6.0 rating</span></div>
+            <div class="player-summary-stats"><span><b id="controlledPlayerGoals">0</b> goals</span><span><b id="controlledPlayerPasses">0</b> passes</span><span><b id="controlledPlayerSprints">0</b> sprints</span></div>
+          </div>
+
+          <div class="discipline-block">
+            <div class="section-title"><span>Discipline</span><span class="muted">cards / fouls</span></div>
+            <div class="discipline-row">
+              <span id="homeDisciplineTeam" class="discipline-team blue-text"><i id="homeDisciplineDot"></i><span id="homeDisciplineLabel">Blue FC</span></span>
+              <span id="blueDiscipline">0Y · 0R · 0F</span>
+            </div>
+            <div class="discipline-row">
+              <span id="awayDisciplineTeam" class="discipline-team red-text"><i id="awayDisciplineDot"></i><span id="awayDisciplineLabel">Red United</span></span>
+              <span id="redDiscipline">0Y · 0R · 0F</span>
+            </div>
+          </div>
+
+          <div class="event-block">
+            <div class="section-title"><span>Match log</span><span class="muted">live</span></div>
+            <ol id="eventLog" class="event-log" aria-live="polite"></ol>
+          </div>
+
+          <div class="controls-block">
+            <div class="button-row">
+              <button id="pauseButton" class="button secondary" type="button">Pause</button>
+              <button id="resetButton" class="button primary" type="button">New match</button>
+            </div>
+            <div class="team-config">
+              <label>Home<select id="homeTeamSelect"></select></label>
+              <label>Away<select id="awayTeamSelect"></select></label>
+            </div>
+            <div class="button-row secondary-actions">
+              <button id="leaderboardButton" class="button secondary" type="button">Leaderboard <kbd>L</kbd></button>
+              <button id="resetTeamsButton" class="button secondary" type="button">Reset saved teams</button>
+            </div>
+            <label class="toggle-row">
+              <input id="debugToggle" type="checkbox" />
+              <span class="toggle-ui"></span>
+              <span>Show AI / offside debug</span>
+            </label>
+          </div>
+
+          <div class="help-note">
+            <span class="help-icon">?</span>
+            <p>Stay near the ball to take possession. Shot strength follows your cursor distance; aim beyond a player for a stronger kick.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <section id="leaderboardOverlay" class="leaderboard-overlay" hidden aria-label="Player leaderboards">
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          <div><p class="eyebrow">PLAYER DATA</p><h2>Leaderboard</h2></div>
+          <button id="closeLeaderboardButton" class="close-button" type="button" aria-label="Close leaderboard">×</button>
+        </div>
+        <div class="leaderboard-toolbar">
+          <label>View<select id="leaderboardScope"><option value="match">This match</option><option value="career">Career</option><option value="team">Home team</option><option value="goalkeeper">Goalkeepers</option></select></label>
+          <label>Sort by<select id="leaderboardMetric"></select></label>
+        </div>
+        <div class="leaderboard-table-wrap">
+          <table class="leaderboard-table">
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Role</th><th>Value</th><th>Rating</th></tr></thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

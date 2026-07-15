@@ -1,0 +1,10 @@
+{
+  "name": "sunday-league-soccer-simulation",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/main.js && node --check src/game.js && node --check src/ai.js && node --check src/referee.js && node --check src/renderer.js && node --check src/rules.js && node --check src/player.js && node --check src/ball.js && node --check src/input.js && node --check src/physics.js && node --check src/data.js && node --check src/storage.js && node --check src/accuracy.js && node --check src/leaderboard.js",
+    "test": "node test/smoke.mjs"
+  }
+}
